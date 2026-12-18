@@ -135,7 +135,7 @@ details.card[open] summary .chev{transform:rotate(180deg)}
 </head>
 <body>
 <div class="wrap">
-<header>
+<header id="pageHeader">
 <h1>اختبار تجريبي غير رسمي</h1>
 <p style="margin:2px 0 8px;color:#e2e8f0;font-weight:700">إعداد: أيمن السباعي</p>
 <p style="background:#f59e0b22;border:1px solid #f59e0b;color:#fde68a;border-radius:10px;padding:10px 12px;margin:0;font-size:.92rem">تنبيه: هذا اختبار تجريبي غير رسمي، والمحتوى والأسئلة والإجابات اجتهادية للتدريب فقط، وقد تحتوي على أخطاء أو معلومات متجاوَزة. لا تُعتبر مصدرًا رسميًا ولا بديلًا عن التعليمات والمنشورات الرسمية المعتمدة، ويجب التدقيق والتحقق من المصدر الرسمي قبل الاعتماد على أي معلومة.</p>
@@ -319,7 +319,7 @@ function renderHome(){
      (rows?"<table><tr><th>الموضوع</th><th>صح</th><th>النسبة</th></tr>"+rows+"</table>":"");
  }
 }
-function show(id){["home","quiz","result","index","review"].forEach(s=>document.getElementById(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function show(id){["home","quiz","result","index","review"].forEach(s=>document.getElementById(s).classList.toggle("hidden",s!==id));document.getElementById("pageHeader").classList.toggle("hidden",id!=="home");window.scrollTo(0,0)}
 function goHome(){renderHome();show("home")}
 function resetProgress(){if(confirm("تصفير كل التقدم والغلطات المحفوظة؟")){store={answers:{},flags:{},last:null};save();renderHome();}}
 

@@ -390,7 +390,7 @@ function renderQ(){
  fb2.textContent=store.flags[q.id]?"🚩 معلّم للمراجعة":"🚩 علّم للمراجعة";
  fb2.classList.toggle("on",!!store.flags[q.id]);
  document.getElementById("tbSec").textContent=q.cat;
- document.getElementById("tbMeta").textContent="جاوبت "+done+" من "+session.length+(exam?"":" · صح "+ok);
+ document.getElementById("tbMeta").textContent="جاوبت "+done+" من "+session.length+(exam||!done?"":" · إجابات صحيحة "+ok+" بنسبة "+Math.round(ok/done*100)+"%");
  document.getElementById("navPill").textContent="سؤال "+(cur+1)+" من "+session.length+" ☰";
  document.getElementById("prevBtn").disabled=cur===0;
  document.getElementById("prevBtn").style.opacity=cur===0?.45:1;

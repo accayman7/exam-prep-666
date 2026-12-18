@@ -475,20 +475,20 @@ function feedbackHtml(q,correct){
 function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 let _pd=null;
 document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,summary,.chip,.tile");_pd=(b&&!b.classList.contains("opt"))?{x:e.clientX,y:e.clientY,t:Date.now()}:null;},true);
-document.addEventListener("pointerup",e=>{if(!_pd)return;const dx=e.clientX-_pd.x,dy=e.clientY-_pd.y;if(Math.hypot(dx,dy)<12&&Date.now()-_pd.t<500)buzz([26,30,26]);_pd=null;},true);
+document.addEventListener("pointerup",e=>{if(!_pd)return;const dx=e.clientX-_pd.x,dy=e.clientY-_pd.y;if(Math.hypot(dx,dy)<12&&Date.now()-_pd.t<500)buzz([16,24,16]);_pd=null;},true);
 document.addEventListener("pointercancel",()=>{_pd=null;},true);
 function answer(i){
  const q=session[cur],correct=q.opts[i].correct;
  sessionAnswers[q.id]={choice:i,correct};
- buzz(correct?[28,35,28]:[65,55,65]);
+ buzz(correct?[20,28,20]:[42,38,42]);
  const origChoice=q.options.indexOf(q.opts[i].t);
  store.answers[q.id]={correct,choice:origChoice,ts:Date.now()};save();
  renderQ();
  if(!exam)document.getElementById("feedback").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function nextQ(){buzz(22);if(cur<session.length-1){cur++;renderQ();window.scrollTo(0,0);}else openReview();}
-function prevQ(){buzz(22);if(cur>0){cur--;renderQ();window.scrollTo(0,0);}}
-function flagQ(){buzz(30);const q=session[cur];store.flags[q.id]=!store.flags[q.id];save();renderQ();}
+function nextQ(){buzz(14);if(cur<session.length-1){cur++;renderQ();window.scrollTo(0,0);}else openReview();}
+function prevQ(){buzz(14);if(cur>0){cur--;renderQ();window.scrollTo(0,0);}}
+function flagQ(){buzz(18);const q=session[cur];store.flags[q.id]=!store.flags[q.id];save();renderQ();}
 function finish(){
  const done=session.filter(q=>effAnswer(q));
  const ok=done.filter(q=>effAnswer(q).correct).length;
@@ -639,7 +639,7 @@ function sessStatus(q){
  return a.correct?"ok":"bad";
 }
 const NAVF=[["all","الكل"],["new","لسه ما جاوبتش"],["ok","صح"],["bad","غلط"],["flag","معلّم 🚩"]];
-function openNavigator(){buzz(22);
+function openNavigator(){buzz(14);
  const f=document.getElementById("navFilters");
  f.innerHTML=NAVF.map(([k,t])=>'<button class="chip'+(k===navFilter?" on":"")+'" onclick="setNavFilter(\''+k+'\')">'+t+"</button>").join("");
  renderNavigator();
@@ -647,7 +647,7 @@ function openNavigator(){buzz(22);
  const curTile=document.querySelector(".tile.current");
  if(curTile)curTile.scrollIntoView({block:"center"});
 }
-function closeNavigator(){buzz(18);document.getElementById("navigator").classList.add("hidden");}
+function closeNavigator(){buzz(12);document.getElementById("navigator").classList.add("hidden");}
 function setNavFilter(k){navFilter=k;openNavigator();}
 function renderNavigator(){
  const counts={ok:0,bad:0,new:0,flag:0};
@@ -661,7 +661,7 @@ function renderNavigator(){
    return '<button class="tile '+cls+(i===cur?" current":"")+'" title="'+esc(q.q.slice(0,80))+'" onclick="gotoQ('+i+')">'+(store.flags[q.id]?'<span class="fl">🚩</span>':"")+(i+1)+"</button>";
  }).join("");
 }
-function gotoQ(i){buzz(26);cur=i;closeNavigator();show("quiz");renderQ();window.scrollTo(0,0);}
+function gotoQ(i){buzz(16);cur=i;closeNavigator();show("quiz");renderQ();window.scrollTo(0,0);}
 function openReview(){
  const counts={ok:0,bad:0,new:0,flag:0};
  session.forEach(q=>counts[sessStatus(q)]++);

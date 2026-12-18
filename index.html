@@ -14,8 +14,8 @@
 <title>اختبار تجريبي غير رسمي — إعداد أيمن السباعي</title>
 <meta name="description" content="اختبار تجريبي غير رسمي من إعداد أيمن السباعي. المحتوى والأسئلة اجتهادية للتدريب فقط وليست مصدرًا رسميًا، ويجب التدقيق والرجوع للتعليمات والمنشورات الرسمية المعتمدة.">
 <style>
-:root{--bg:#f7f2e7;--card:#fffdf7;--text:#26302a;--muted:#6d7268;--line:#e3d9c4;--teal:#166534;--teal-d:#14532d;--slate:#173f2c;--gold:#c49a3c;--good:#157347;--good-bg:#e6f4ec;--bad:#b42318;--bad-bg:#fdecea;--warn:#8a5a00;--warn-bg:#fff4d6;--chip:#e8eef2}
-@media(prefers-color-scheme:dark){:root{--bg:#141a16;--card:#1d2620;--text:#f0ead8;--muted:#b3ab97;--line:#36443a;--teal:#4ade80;--teal-d:#86efac;--gold:#d9b45c;--good:#4ade80;--good-bg:#123524;--bad:#f87171;--bad-bg:#3a1a17;--warn:#fbbf24;--warn-bg:#3a2d0d;--chip:#223140}}
+:root{--bg:#fafafa;--card:#ffffff;--text:#18181b;--muted:#52525b;--line:#e4e4e7;--teal:#0f766e;--teal-d:#115e59;--slate:#18181b;--gold:#0f766e;--good:#15803d;--good-bg:#f0fdf4;--bad:#b91c1c;--bad-bg:#fef2f2;--warn:#b45309;--warn-bg:#fffbeb;--chip:#f4f4f5}
+@media(prefers-color-scheme:dark){:root{--bg:#09090b;--card:#18181b;--text:#fafafa;--muted:#a1a1aa;--line:#27272a;--teal:#2dd4bf;--teal-d:#5eead4;--slate:#18181b;--gold:#2dd4bf;--good:#4ade80;--good-bg:#052e16;--bad:#f87171;--bad-bg:#450a0a;--warn:#fbbf24;--warn-bg:#451a03;--chip:#27272a}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75}
 .wrap{max-width:820px;margin:0 auto;padding:8px 14px 90px}
 header{background:var(--slate);color:#fff;border-radius:16px;padding:20px 18px;margin-bottom:14px}
@@ -167,6 +167,17 @@ header{background:linear-gradient(135deg,#173f2c,#1e5a3c 60%,#8a6d2f);border-rad
 .drawer.closing{opacity:0}
 .drawer.closing .sheet{animation:sheetDown .24s ease forwards}
 @keyframes sheetDown{to{opacity:0;transform:translateY(40px)}}
+
+/* modern neutral identity (zinc) */
+header{background:var(--slate);border-radius:20px;box-shadow:none}
+header p{color:#a1a1aa}
+.topbar{background:var(--slate);border-bottom:none;border:1px solid var(--line);border-radius:18px;color:#fafafa}
+.card{border-radius:18px;box-shadow:0 1px 3px #0000000d}
+.opt{border-radius:14px}
+.opt .letter{border-radius:8px;background:var(--chip);color:var(--muted)}
+.btn{border-radius:14px}
+.btn.primary{background:var(--teal);border-color:var(--teal)}
+@media(prefers-color-scheme:dark){.btn.primary{color:#04211d}.topbar{border-color:#27272a}}
 </style>
 </head>
 <body>

@@ -296,7 +296,7 @@ function renderHome(){
  if(store.last&&store.last.qid&&QIDX[store.last.qid]!==undefined){
    cb.classList.remove("hidden");
    const lq=QS[QIDX[store.last.qid]];
-   cb.innerHTML="أكمل من حيث وقفت<small>آخر سؤال وصلت له: رقم "+(QIDX[store.last.qid]+1)+" — "+esc(lq.cat)+"</small>";
+   const pos=(store.last.ids?store.last.ids.indexOf(store.last.qid):-1);cb.innerHTML="أكمل من حيث وقفت<small>واقف عند السؤال "+(pos>=0?pos+1:QIDX[store.last.qid]+1)+" — "+esc(lq.cat)+"</small>";
  }else cb.classList.add("hidden");
  document.getElementById("wrongcount").textContent=wrongIds().length?wrongIds().length+" سؤال غلطت فيه قبل كده":"ما فيش غلطات محفوظة لسه";
  const cats=catCounts(),box=document.getElementById("cats");box.innerHTML="";

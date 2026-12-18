@@ -212,7 +212,7 @@ details.card[open] summary .chev{transform:rotate(180deg)}
   <div class="trow">
     <span class="sec" id="tbSec"></span>
     <span class="meta" id="tbMeta"></span>
-    <span class="meta" id="tbTimer" title="الوقت المنقضي في الجلسة"></span>
+    <span class="meta" title="الوقت المنقضي في الجلسة">⏱ <span id="tbTimer"></span></span>
   </div>
   <div class="bar"><i id="qbar" style="width:0%"></i></div>
   <div class="trow" style="margin-top:8px">
@@ -594,7 +594,7 @@ function startTimer(){
  if(timerInt)clearInterval(timerInt);
  const el=document.getElementById("tbTimer");
  const tick=()=>{const s=Math.floor((Date.now()-sessionStart)/1000);
-   el.textContent="⏱ "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
+   el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
  tick();timerInt=setInterval(tick,1000);
 }
 function sessStatus(q){

@@ -147,7 +147,7 @@ button:active{transform:scale(.97)}
 @keyframes sheetUp{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
 .drawer:not(.hidden) .sheet{animation:sheetUp .3s cubic-bezier(.2,.9,.25,1)}
 .drawer{transition:opacity .2s ease}
-@keyframes fbIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fbIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
 #feedback:not(:empty){animation:fbIn .3s ease}
 .tile{transition:transform .12s ease}
 .tile:active{transform:scale(.92)}
@@ -395,9 +395,12 @@ function resumeLast(){
  start(L.mode||"all",L.cat||undefined,L.qid);
 }
 function jumpTo(id){start("all",undefined,id);}
+let lastRenderedQid=null;
 function renderQ(){
- const qc=document.getElementById("qcard");if(qc){qc.classList.remove("qin");void qc.offsetWidth;qc.classList.add("qin");}
  const q=session[cur];
+ const qc=document.getElementById("qcard");
+ if(qc&&q.id!==lastRenderedQid){qc.classList.remove("qin");void qc.offsetWidth;qc.classList.add("qin");}
+ lastRenderedQid=q.id;
  document.getElementById("qpos").innerHTML=esc(q.cat);
  store.last={mode:sessionMode,cat:sessionCat,qid:q.id,ids:session.map(x=>x.id),ts:Date.now()};save();
  const done=session.filter(q=>effAnswer(q)).length,ok=session.filter(q=>{const a=effAnswer(q);return a&&a.correct;}).length;

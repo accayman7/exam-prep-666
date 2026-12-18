@@ -374,10 +374,10 @@ function resumeLast(){
 function jumpTo(id){start("all",undefined,id);}
 function renderQ(){
  const q=session[cur];
- document.getElementById("qpos").innerHTML="سؤال <b>"+(cur+1)+"</b> من "+session.length+" — "+esc(q.cat)+" · رقم "+(QIDX[q.id]+1)+" في البنك";
+ document.getElementById("qpos").innerHTML=esc(q.cat)+" · رقم "+(QIDX[q.id]+1)+" في البنك";
  store.last={mode:sessionMode,cat:sessionCat,qid:q.id,ids:session.map(x=>x.id),ts:Date.now()};save();
  const done=session.filter(q=>effAnswer(q)).length,ok=session.filter(q=>{const a=effAnswer(q);return a&&a.correct;}).length;
- document.getElementById("qscore").innerHTML=exam?("جاوبت "+done):("صح <b>"+ok+"</b> من "+done);
+ document.getElementById("qscore").innerHTML="";
  document.getElementById("qbar").style.width=((cur)/session.length*100)+"%";
  let badges='<span class="badge">'+esc(q.sub||q.cat)+'</span>';
  badges+='<span class="badge '+(q.authority==="official"?"official":"warnb")+'">'+AUTH[q.authority]+'</span>';

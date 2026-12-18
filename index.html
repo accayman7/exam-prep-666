@@ -73,8 +73,7 @@ textarea{direction:ltr;text-align:left;font-size:.78rem;min-height:74px;word-bre
 .bottombar .prev,.bottombar .next{flex:1}
 .bottombar .pill{flex:0 0 auto;background:var(--slate);color:#fff;border:none;border-radius:999px;padding:12px 18px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.95rem}
 .drawer{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:flex-end;justify-content:center}
-.drawer .sheet{background:var(--card);color:var(--text);width:100%;max-width:820px;max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:0 18px 18px}
-.sheet-head{position:sticky;top:0;background:var(--card);padding:18px 0 10px;z-index:2}
+.drawer .sheet{background:var(--card);color:var(--text);width:100%;max-width:820px;max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
 @media(min-width:760px){.drawer{align-items:center}.drawer .sheet{border-radius:18px}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:12px 0}
 .tile{position:relative;height:52px;border-radius:10px;border:1.5px dashed var(--line);background:var(--card);color:var(--text);font-family:inherit;font-size:.95rem;cursor:pointer}
@@ -132,6 +131,26 @@ details.card[open] summary .chev{transform:rotate(180deg)}
 }
 @media(min-width:900px){.wrap{max-width:880px}.bottombar .inner{max-width:880px}}
 @media(display-mode:standalone){body{padding-top:env(safe-area-inset-top)}}
+
+/* premium motion + haptics */
+button{transition:transform .12s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease}
+button:active{transform:scale(.97)}
+.opt{transition:transform .15s ease,border-color .2s ease,background .25s ease,box-shadow .2s ease}
+.opt:active{transform:scale(.985)}
+@keyframes popIn{0%{transform:scale(.98)}55%{transform:scale(1.015)}100%{transform:scale(1)}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.opt.correct{animation:popIn .35s ease}
+.opt.wrong{animation:shakeX .4s ease}
+@keyframes qIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#qcard.qin{animation:qIn .28s ease}
+@keyframes sheetUp{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+.drawer:not(.hidden) .sheet{animation:sheetUp .3s cubic-bezier(.2,.9,.25,1)}
+.drawer{transition:opacity .2s ease}
+@keyframes fbIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#feedback:not(:empty){animation:fbIn .3s ease}
+.tile{transition:transform .12s ease}
+.tile:active{transform:scale(.92)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -213,7 +232,7 @@ details.card[open] summary .chev{transform:rotate(180deg)}
   <div class="trow">
     <span class="sec" id="tbSec"></span>
     <span class="meta" id="tbMeta"></span>
-    <span class="meta" title="الوقت المنقضي في الجلسة">⏱ <span id="tbTimer"></span></span>
+    <span class="meta" id="tbTimer" title="الوقت المنقضي في الجلسة"></span>
   </div>
   <div class="bar"><i id="qbar" style="width:0%"></i></div>
   <div class="trow" style="margin-top:8px">
@@ -223,7 +242,7 @@ details.card[open] summary .chev{transform:rotate(180deg)}
     <button class="tbtn" onclick="goHome()">خروج وحفظ</button>
   </div>
  </div>
- <div class="card">
+ <div class="card" id="qcard">
   <div class="row"><span class="stat" id="qpos"></span><span class="stat" id="qscore"></span></div>
   <div class="badges" id="qbadges" style="margin-top:12px"></div>
   <div class="qtext" id="qtext"></div>
@@ -239,12 +258,10 @@ details.card[open] summary .chev{transform:rotate(180deg)}
 
 <div id="navigator" class="drawer hidden" onclick="if(event.target===this)closeNavigator()">
  <div class="sheet">
-  <div class="sheet-head">
   <div class="row"><h2 style="margin:0">لوحة الأسئلة</h2><button class="chip" onclick="closeNavigator()">إغلاق ✕</button></div>
   <p class="muted" id="navSummary"></p>
   <div class="legend"><span>🟩 صح</span><span>🟥 غلط</span><span>⬜ لسه ما جاوبتش</span><span>🚩 معلّم للمراجعة</span><span>الإطار الأخضر = السؤال الحالي</span></div>
   <div class="chips" id="navFilters" style="margin-top:10px"></div>
-  </div>
   <div class="tiles" id="navTiles"></div>
   <button class="btn primary" onclick="closeNavigator();openReview()">روح لشاشة المراجعة والإنهاء</button>
  </div>
@@ -376,6 +393,7 @@ function resumeLast(){
 }
 function jumpTo(id){start("all",undefined,id);}
 function renderQ(){
+ const qc=document.getElementById("qcard");if(qc){qc.classList.remove("qin");void qc.offsetWidth;qc.classList.add("qin");}
  const q=session[cur];
  document.getElementById("qpos").innerHTML=esc(q.cat);
  store.last={mode:sessionMode,cat:sessionCat,qid:q.id,ids:session.map(x=>x.id),ts:Date.now()};save();
@@ -446,17 +464,19 @@ function feedbackHtml(q,correct){
  h+='<p class="src">المصدر: '+esc(q.source_file)+(q.source_page?" — "+esc(q.source_page):"")+" · "+AUTH[q.authority]+"</p>";
  return h;
 }
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function answer(i){
  const q=session[cur],correct=q.opts[i].correct;
  sessionAnswers[q.id]={choice:i,correct};
+ buzz(correct?[18]:[35,45,35]);
  const origChoice=q.options.indexOf(q.opts[i].t);
  store.answers[q.id]={correct,choice:origChoice,ts:Date.now()};save();
  renderQ();
  if(!exam)document.getElementById("feedback").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function nextQ(){if(cur<session.length-1){cur++;renderQ();window.scrollTo(0,0);}else openReview();}
-function prevQ(){if(cur>0){cur--;renderQ();window.scrollTo(0,0);}}
-function flagQ(){const q=session[cur];store.flags[q.id]=!store.flags[q.id];save();renderQ();}
+function nextQ(){buzz(10);if(cur<session.length-1){cur++;renderQ();window.scrollTo(0,0);}else openReview();}
+function prevQ(){buzz(10);if(cur>0){cur--;renderQ();window.scrollTo(0,0);}}
+function flagQ(){buzz(14);const q=session[cur];store.flags[q.id]=!store.flags[q.id];save();renderQ();}
 function finish(){
  const done=session.filter(q=>effAnswer(q));
  const ok=done.filter(q=>effAnswer(q).correct).length;
@@ -597,7 +617,7 @@ function startTimer(){
  if(timerInt)clearInterval(timerInt);
  const el=document.getElementById("tbTimer");
  const tick=()=>{const s=Math.floor((Date.now()-sessionStart)/1000);
-   el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
+   el.textContent="⏱ "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
  tick();timerInt=setInterval(tick,1000);
 }
 function sessStatus(q){
@@ -607,7 +627,7 @@ function sessStatus(q){
  return a.correct?"ok":"bad";
 }
 const NAVF=[["all","الكل"],["new","لسه ما جاوبتش"],["ok","صح"],["bad","غلط"],["flag","معلّم 🚩"]];
-function openNavigator(){
+function openNavigator(){buzz(10);
  const f=document.getElementById("navFilters");
  f.innerHTML=NAVF.map(([k,t])=>'<button class="chip'+(k===navFilter?" on":"")+'" onclick="setNavFilter(\''+k+'\')">'+t+"</button>").join("");
  renderNavigator();
@@ -615,7 +635,7 @@ function openNavigator(){
  const curTile=document.querySelector(".tile.current");
  if(curTile)curTile.scrollIntoView({block:"center"});
 }
-function closeNavigator(){document.getElementById("navigator").classList.add("hidden");}
+function closeNavigator(){buzz(8);document.getElementById("navigator").classList.add("hidden");}
 function setNavFilter(k){navFilter=k;openNavigator();}
 function renderNavigator(){
  const counts={ok:0,bad:0,new:0,flag:0};
@@ -629,7 +649,7 @@ function renderNavigator(){
    return '<button class="tile '+cls+(i===cur?" current":"")+'" title="'+esc(q.q.slice(0,80))+'" onclick="gotoQ('+i+')">'+(store.flags[q.id]?'<span class="fl">🚩</span>':"")+(i+1)+"</button>";
  }).join("");
 }
-function gotoQ(i){cur=i;closeNavigator();show("quiz");renderQ();window.scrollTo(0,0);}
+function gotoQ(i){buzz(12);cur=i;closeNavigator();show("quiz");renderQ();window.scrollTo(0,0);}
 function openReview(){
  const counts={ok:0,bad:0,new:0,flag:0};
  session.forEach(q=>counts[sessStatus(q)]++);

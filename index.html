@@ -257,7 +257,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
  </div>
  <div class="bottombar"><div class="inner">
    <button class="btn prev" id="prevBtn" onclick="prevQ()">→ السابق</button>
-   <button class="pill" id="navPill" onclick="openNavigator()"></button>
    <button class="btn primary next" id="nextBtn" onclick="nextQ()">التالي ←</button>
  </div></div>
 </section>
@@ -423,7 +422,6 @@ function renderQ(){
  fb2.classList.toggle("on",!!store.flags[q.id]);
  document.getElementById("tbSec").textContent=q.cat;
  document.getElementById("tbMeta").textContent="السؤال "+(cur+1)+" من "+session.length+(exam||!done?"":" · إجابات صحيحة "+ok+" بنسبة "+Math.round(ok/done*100)+"%");
- document.getElementById("navPill").textContent="☰ لوحة الأسئلة";
  document.getElementById("prevBtn").disabled=cur===0;
  document.getElementById("prevBtn").style.opacity=cur===0?.45:1;
  const box=document.getElementById("opts");box.innerHTML="";

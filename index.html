@@ -462,13 +462,13 @@ function explainHtml(q){
 }
 function cleanWarning(w){return (w||"").replace(/^تنبيه (مصدر|تحديث)[:：]\s*/,"").replace(/^تنبيه (مصدر|تحديث)[:：]\s*/,"");}
 function feedbackHtml(q,correct){
- let h="<h3>"+(correct?"✅ إجابة صح":"❌ إجابة غلط")+"</h3>"+explainHtml(q);
+ let h="<h3>"+(correct?"✅ إجابة صحيحة":"❌ إجابة خاطئة")+"</h3>"+explainHtml(q);
  if(q.warning)h+='<div class="warning">⚠️ <b>خد بالك:</b> '+esc(cleanWarning(q.warning))+"</div>";
  h+='<p class="src">المصدر: '+esc(q.source_file)+(q.source_page?" — "+esc(q.source_page):"")+" · "+AUTH[q.authority]+"</p>";
  return h;
 }
 function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
-document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,summary,.chip,.tile");if(b&&!b.classList.contains("opt"))buzz(16);},true);
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,summary,.chip,.tile");if(b&&!b.classList.contains("opt"))buzz([26,30,26]);},true);
 function answer(i){
  const q=session[cur],correct=q.opts[i].correct;
  sessionAnswers[q.id]={choice:i,correct};

@@ -73,7 +73,8 @@ textarea{direction:ltr;text-align:left;font-size:.78rem;min-height:74px;word-bre
 .bottombar .prev,.bottombar .next{flex:1}
 .bottombar .pill{flex:0 0 auto;background:var(--slate);color:#fff;border:none;border-radius:999px;padding:12px 18px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.95rem}
 .drawer{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:flex-end;justify-content:center}
-.drawer .sheet{background:var(--card);color:var(--text);width:100%;max-width:820px;max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+.drawer .sheet{background:var(--card);color:var(--text);width:100%;max-width:820px;max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:0 18px 18px}
+.sheethead{position:sticky;top:0;z-index:5;background:var(--card);padding:18px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 @media(min-width:760px){.drawer{align-items:center}.drawer .sheet{border-radius:18px}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:12px 0}
 .tile{position:relative;height:52px;border-radius:10px;border:1.5px dashed var(--line);background:var(--card);color:var(--text);font-family:inherit;font-size:.95rem;cursor:pointer}
@@ -258,10 +259,12 @@ button:active{transform:scale(.97)}
 
 <div id="navigator" class="drawer hidden" onclick="if(event.target===this)closeNavigator()">
  <div class="sheet">
+  <div class="sheethead">
   <div class="row"><h2 style="margin:0">لوحة الأسئلة</h2><button class="chip" onclick="closeNavigator()">إغلاق ✕</button></div>
   <p class="muted" id="navSummary"></p>
   <div class="legend"><span>🟩 صح</span><span>🟥 غلط</span><span>⬜ لسه ما جاوبتش</span><span>🚩 معلّم للمراجعة</span><span>الإطار الأخضر = السؤال الحالي</span></div>
   <div class="chips" id="navFilters" style="margin-top:10px"></div>
+  </div>
   <div class="tiles" id="navTiles"></div>
   <button class="btn primary" onclick="closeNavigator();openReview()">روح لشاشة المراجعة والإنهاء</button>
  </div>
@@ -465,18 +468,19 @@ function feedbackHtml(q,correct){
  return h;
 }
 function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,summary,.chip,.tile");if(b&&!b.classList.contains("opt"))buzz(16);},true);
 function answer(i){
  const q=session[cur],correct=q.opts[i].correct;
  sessionAnswers[q.id]={choice:i,correct};
- buzz(correct?[18]:[35,45,35]);
+ buzz(correct?[28,35,28]:[65,55,65]);
  const origChoice=q.options.indexOf(q.opts[i].t);
  store.answers[q.id]={correct,choice:origChoice,ts:Date.now()};save();
  renderQ();
  if(!exam)document.getElementById("feedback").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function nextQ(){buzz(10);if(cur<session.length-1){cur++;renderQ();window.scrollTo(0,0);}else openReview();}
-function prevQ(){buzz(10);if(cur>0){cur--;renderQ();window.scrollTo(0,0);}}
-function flagQ(){buzz(14);const q=session[cur];store.flags[q.id]=!store.flags[q.id];save();renderQ();}
+function nextQ(){buzz(22);if(cur<session.length-1){cur++;renderQ();window.scrollTo(0,0);}else openReview();}
+function prevQ(){buzz(22);if(cur>0){cur--;renderQ();window.scrollTo(0,0);}}
+function flagQ(){buzz(30);const q=session[cur];store.flags[q.id]=!store.flags[q.id];save();renderQ();}
 function finish(){
  const done=session.filter(q=>effAnswer(q));
  const ok=done.filter(q=>effAnswer(q).correct).length;
@@ -627,7 +631,7 @@ function sessStatus(q){
  return a.correct?"ok":"bad";
 }
 const NAVF=[["all","الكل"],["new","لسه ما جاوبتش"],["ok","صح"],["bad","غلط"],["flag","معلّم 🚩"]];
-function openNavigator(){buzz(10);
+function openNavigator(){buzz(22);
  const f=document.getElementById("navFilters");
  f.innerHTML=NAVF.map(([k,t])=>'<button class="chip'+(k===navFilter?" on":"")+'" onclick="setNavFilter(\''+k+'\')">'+t+"</button>").join("");
  renderNavigator();
@@ -635,7 +639,7 @@ function openNavigator(){buzz(10);
  const curTile=document.querySelector(".tile.current");
  if(curTile)curTile.scrollIntoView({block:"center"});
 }
-function closeNavigator(){buzz(8);document.getElementById("navigator").classList.add("hidden");}
+function closeNavigator(){buzz(18);document.getElementById("navigator").classList.add("hidden");}
 function setNavFilter(k){navFilter=k;openNavigator();}
 function renderNavigator(){
  const counts={ok:0,bad:0,new:0,flag:0};
@@ -649,7 +653,7 @@ function renderNavigator(){
    return '<button class="tile '+cls+(i===cur?" current":"")+'" title="'+esc(q.q.slice(0,80))+'" onclick="gotoQ('+i+')">'+(store.flags[q.id]?'<span class="fl">🚩</span>':"")+(i+1)+"</button>";
  }).join("");
 }
-function gotoQ(i){buzz(12);cur=i;closeNavigator();show("quiz");renderQ();window.scrollTo(0,0);}
+function gotoQ(i){buzz(26);cur=i;closeNavigator();show("quiz");renderQ();window.scrollTo(0,0);}
 function openReview(){
  const counts={ok:0,bad:0,new:0,flag:0};
  session.forEach(q=>counts[sessStatus(q)]++);

@@ -152,6 +152,11 @@ button:active{transform:scale(.97)}
 .tile{transition:transform .12s ease}
 .tile:active{transform:scale(.92)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* selection: only question/options/explanation copyable */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.qtext,.opt,.feedback,.idx-item{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+input,textarea{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>

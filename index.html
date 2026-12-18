@@ -400,9 +400,12 @@ function resumeLast(){
  start(L.mode||"all",L.cat||undefined,L.qid);
 }
 function jumpTo(id){start("all",undefined,id);}
+let _lastQid=null;
 function renderQ(){
- const qc=document.getElementById("qcard");if(qc){qc.classList.remove("qin");void qc.offsetWidth;qc.classList.add("qin");}
  const q=session[cur];
+ const qc=document.getElementById("qcard");
+ if(qc&&q.id!==_lastQid){qc.classList.remove("qin");void qc.offsetWidth;qc.classList.add("qin");}
+ _lastQid=q.id;
  document.getElementById("qpos").innerHTML=esc(q.cat);
  store.last={mode:sessionMode,cat:sessionCat,qid:q.id,ids:session.map(x=>x.id),ts:Date.now()};save();
  const done=session.filter(q=>effAnswer(q)).length,ok=session.filter(q=>{const a=effAnswer(q);return a&&a.correct;}).length;

@@ -329,6 +329,7 @@ const LETTERS=["أ","ب","ج","د","هـ"];
 const AUTH={official:"مصدر رسمي",unofficial:"ملخص / اجتهاد",quiz:"كويز / امتحان سابق"};
 let store={answers:{},flags:{}};
 try{store=JSON.parse(localStorage.getItem("examQuizV1")||"{}");store.answers=store.answers||{};store.flags=store.flags||{};store.last=store.last||null;}catch(e){}
+if(store.revEligible===undefined&&Object.keys(store.answers).length)store.revEligible=true;
 function save(){try{localStorage.setItem("examQuizV1",JSON.stringify(store));}catch(e){}gistQueuePush();}
 const MAINQS=QS.filter(q=>!q.id.startsWith("REV"));const REVQS=QS.filter(q=>q.id.startsWith("REV"));
 let session=[],cur=0,exam=false,shuffleOpts=true,sessionAnswers={},sessionMode=null,sessionCat=null;const QIDX={};QS.forEach((q,i)=>QIDX[q.id]=i);
@@ -355,6 +356,7 @@ function renderHome(){
  document.getElementById("wrongcount").textContent=wrongIds().length?wrongIds().length+" سؤال غلطت فيه قبل كده":"ما فيش غلطات محفوظة لسه";
  const cats=catCounts(),box=document.getElementById("cats");box.innerHTML="";
  Object.keys(cats).forEach(c=>{
+   if(c==="أسئلة تم مراجعة إجاباتها أو شرحها"&&!store.revEligible)return;
    const b=document.createElement("button");b.className="chip";
    b.innerHTML=esc(c)+" <b>"+cats[c]+"</b>";
    b.onclick=()=>start("cat",c);box.appendChild(b);
@@ -525,7 +527,7 @@ function finish(){
  const rows=Object.entries(byCat).sort((a,b)=>a[1].k/a[1].t-b[1].k/b[1].t)
    .map(([c,v])=>"<tr><td>"+esc(c)+"</td><td>"+v.k+" / "+v.t+"</td><td>"+Math.round(v.k/v.t*100)+"%</td></tr>").join("");
  if(rows)h+="<table><tr><th>الموضوع (الأضعف أولًا)</th><th>صح</th><th>النسبة</th></tr>"+rows+"</table>";
- if(sessionCat!=="أسئلة تم مراجعة إجاباتها أو شرحها"&&REVQS.length)h+="<div class=\"warning\" style=\"margin-top:16px\">فيه <b>"+REVQS.length+"</b> سؤال تمت مراجعة إجاباتها أو شرحها، بره العدد الأصلي. لو حابب تقرأهم وتشوف التعديلات، كمّل من هنا.<br><button class=\"chip\" style=\"margin-top:10px\" onclick=\"start(\'cat\',\'أسئلة تم مراجعة إجاباتها أو شرحها\')\">قراءة الأسئلة المراجعة</button></div>";document.getElementById("resultBody").innerHTML=h;
+ if(store.revEligible&&sessionCat!=="أسئلة تم مراجعة إجاباتها أو شرحها"&&REVQS.length)h+="<div class=\"warning\" style=\"margin-top:16px\">فيه <b>"+REVQS.length+"</b> سؤال تمت مراجعة إجاباتها أو شرحها، بره العدد الأصلي. لو حابب تقرأهم وتشوف التعديلات، كمّل من هنا.<br><button class=\"chip\" style=\"margin-top:10px\" onclick=\"start(\'cat\',\'أسئلة تم مراجعة إجاباتها أو شرحها\')\">قراءة الأسئلة المراجعة</button></div>";document.getElementById("resultBody").innerHTML=h;
  const wrong=done.filter(q=>!effAnswer(q).correct);
  const reviewQs=exam?done:wrong;
  const rc=document.getElementById("reviewCard");

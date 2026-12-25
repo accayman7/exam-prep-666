@@ -330,6 +330,7 @@ const AUTH={official:"مصدر رسمي",unofficial:"ملخص / اجتهاد",qu
 let store={answers:{},flags:{}};
 try{store=JSON.parse(localStorage.getItem("examQuizV1")||"{}");store.answers=store.answers||{};store.flags=store.flags||{};store.last=store.last||null;}catch(e){}
 function save(){try{localStorage.setItem("examQuizV1",JSON.stringify(store));}catch(e){}gistQueuePush();}
+const MAINQS=QS.filter(q=>!q.id.startsWith("REV"));const REVQS=QS.filter(q=>q.id.startsWith("REV"));
 let session=[],cur=0,exam=false,shuffleOpts=true,sessionAnswers={},sessionMode=null,sessionCat=null;const QIDX={};QS.forEach((q,i)=>QIDX[q.id]=i);
 
 function srcName(f){var m={"1.pdf":"دليل تعليمات فتح الحسابات والتعامل عليها","3.pdf":"دليل تعليمات خزن الأمانات الخصوصية","upload.pdf":"الاستفسارات المتكررة بالفروع","upload-28357b5e.pdf":"منشور 5666 تمويل السيارات والسكوتر","21-10-2026.pdf":"الدليل الموحد للمفاهيم بالفروع","21-10-2026.pdf (الدليل الموحد للمفاهيم بالفروع)":"الدليل الموحد للمفاهيم بالفروع","upload-994593d7.pdf (دليلك سبتمبر 2025)":"دليلك سبتمبر 2025","Express_loan.pdf":"منشور 5432 Express Loan","5411.pdf":"منشور 5411 الاعتمادات الجارية المدينة","BM_Group_strategy_Arabic.pdf":"استراتيجية مجموعة بنك مصر 2024-2028"};if(m[f])return m[f];var r=f.match(/^(\d{4})_\d+_[a-z0-9]+\.pdf$/);if(r)return "منشور "+r[1];return f.replace(/ \(ملف \d+ بدفعة 160\)/,"");}
@@ -343,8 +344,8 @@ function catCounts(){const m={};QS.forEach(q=>m[q.cat]=(m[q.cat]||0)+1);return m
 function renderHome(){
  document.getElementById("subtitle").style.display="none";
  document.getElementById("p1count").textContent=QS.filter(q=>q.priority===1).length+" سؤال هي الأقرب للامتحان";
- document.getElementById("allcount").textContent=QS.length+" سؤال";
- document.getElementById("idxcount").textContent=QS.length+" سؤال بحالتهم: جاوبت على "+Object.keys(store.answers).length;
+ document.getElementById("allcount").textContent=MAINQS.length+" سؤال";
+ document.getElementById("idxcount").textContent=MAINQS.length+" سؤال بحالتهم: جاوبت على "+Object.keys(store.answers).length;
  const cb=document.getElementById("continueBtn");
  if(store.last&&store.last.qid&&QIDX[store.last.qid]!==undefined){
    cb.classList.remove("hidden");
@@ -368,7 +369,7 @@ function renderHome(){
        rows+="<tr><td>"+esc(c)+"</td><td>"+k+" / "+inCat.length+"</td><td>"+Math.round(k/inCat.length*100)+"%</td></tr>";}
    });
    document.getElementById("progressBody").innerHTML=
-     "<p>جاوبت على <b>"+ans.length+"</b> من "+QS.length+" — صح <b>"+ok+"</b> ("+Math.round(ok/ans.length*100)+"%)</p>"+
+     "<p>جاوبت على <b>"+ans.filter((a,i)=>true).length+"</b> من "+MAINQS.length+" — صح <b>"+ok+"</b> ("+Math.round(ok/ans.length*100)+"%)</p>"+
      (rows?"<table><tr><th>الموضوع</th><th>صح</th><th>النسبة</th></tr>"+rows+"</table>":"");
  }
 }
@@ -380,10 +381,10 @@ function start(mode,cat,jumpId){
  exam=document.getElementById("examMode").checked;
  shuffleOpts=document.getElementById("shuffleOpts").checked;
  let pool=[];
- if(mode==="priority")pool=QS.filter(q=>q.priority===1);
- else if(mode==="all")pool=[...QS];
- else if(mode==="random50")pool=shuffled(QS).slice(0,50);
- else if(mode==="warn")pool=QS.filter(q=>q.warning);
+ if(mode==="priority")pool=MAINQS.filter(q=>q.priority===1);
+ else if(mode==="all")pool=[...MAINQS];
+ else if(mode==="random50")pool=shuffled(MAINQS).slice(0,50);
+ else if(mode==="warn")pool=MAINQS.filter(q=>q.warning);
  else if(mode==="wrong"){const w=new Set(wrongIds());pool=QS.filter(q=>w.has(q.id));}
  else if(mode==="cat")pool=QS.filter(q=>q.cat===cat);
  if(!pool.length){alert("ما فيش أسئلة في الاختيار ده لسه.");return;}
@@ -524,7 +525,7 @@ function finish(){
  const rows=Object.entries(byCat).sort((a,b)=>a[1].k/a[1].t-b[1].k/b[1].t)
    .map(([c,v])=>"<tr><td>"+esc(c)+"</td><td>"+v.k+" / "+v.t+"</td><td>"+Math.round(v.k/v.t*100)+"%</td></tr>").join("");
  if(rows)h+="<table><tr><th>الموضوع (الأضعف أولًا)</th><th>صح</th><th>النسبة</th></tr>"+rows+"</table>";
- document.getElementById("resultBody").innerHTML=h;
+ if(sessionCat!=="أسئلة تم مراجعة إجاباتها أو شرحها"&&REVQS.length)h+="<div class=\"warning\" style=\"margin-top:16px\">فيه <b>"+REVQS.length+"</b> سؤال تمت مراجعة إجاباتها أو شرحها، بره العدد الأصلي. لو حابب تقرأهم وتشوف التعديلات، كمّل من هنا.<br><button class=\"chip\" style=\"margin-top:10px\" onclick=\"start(\'cat\',\'أسئلة تم مراجعة إجاباتها أو شرحها\')\">قراءة الأسئلة المراجعة</button></div>";document.getElementById("resultBody").innerHTML=h;
  const wrong=done.filter(q=>!effAnswer(q).correct);
  const reviewQs=exam?done:wrong;
  const rc=document.getElementById("reviewCard");
